@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نيكسوس | متجر أحذية عصري</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            purple: '#a855f7',
+                            dark: '#0a0a0a',
+                            panel: '#111111',
+                            card: '#1a1a1a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            cursor: none;
+            background-color: #0a0a0a;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Custom Selection */
+        ::selection {
+            background-color: #a855f7;
+            color: white;
+        }
+
+        /* Animations */
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        .animate-float-delayed {
+            animation: float 6s ease-in-out 3s infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(-15deg); }
+            50% { transform: translateY(-20px) rotate(-13deg); }
+            100% { transform: translateY(0px) rotate(-15deg); }
+        }
+
+        .animate-pulse-glow {
+            animation: pulseGlow 3s ease-in-out infinite alternate;
+        }
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 20px 0px rgba(168, 85, 247, 0.4); }
+            100% { box-shadow: 0 0 40px 10px rgba(168, 85, 247, 0.8); }
+        }
+
+        .text-gradient {
+            background: linear-gradient(to left, #a855f7, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: gradientMove 5s ease infinite;
+        }
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Scroll Reveal */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal-up.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Cursor */
+        .custom-cursor {
+            position: fixed;
+            top: 0; left: 0;
+            width: 32px; height: 32px;
+            border: 2px solid rgba(168, 85, 247, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease-out;
+            mix-blend-mode: difference;
+        }
+        .custom-cursor-dot {
+            position: fixed;
+            top: 0; left: 0;
+            width: 8px; height: 8px;
+            background: #a855f7;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a855f7; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Page Transitions */
+        .page-view {
+            display: none;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        .page-view.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Toast Notifications */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            background: #1a1a1a;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+        .toast.hiding {
+            opacity: 0;
+            transform: translateX(100%);
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="relative min-h-screen">
+
+    <!-- Custom Cursor (Hidden on Mobile) -->
+    <div id="cursor" class="custom-cursor hidden md:block"></div>
+    <div id="cursor-dot" class="custom-cursor-dot hidden md:block"></div>
+
+    <!-- Background Blurs -->
+    <div class="fixed top-[-20%] right-[-10%] w-[500px] h-[500px] rounded-full bg-purple-600/20 blur-[120px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full bg-blue-600/10 blur-[150px] pointer-events-none z-0"></div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 top-0 transition-all duration-300 bg-[#0a0a0a]/80 backdrop-blur-md border-b border-white/5">
+        <div class="container mx-auto px-6 h-20 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="text-2xl font-black tracking-tighter cursor-pointer flex items-center gap-2 group" onclick="navigateTo('home')">
+                <i data-lucide="zap" class="text-purple-500 group-hover:text-blue-400 transition-colors"></i>
+                <span class="text-white">نيكسوس</span>
+                <span class="text-purple-500">.</span>
+            </div>
+
+            <!-- Desktop Links -->
+            <div class="hidden md:flex items-center gap-8 font-medium">
+                <button onclick="navigateTo('home')" class="nav-link relative overflow-hidden group text-gray-300 hover:text-white transition-colors" data-page="home">
+                    الرئيسية
+                    <span class="nav-indicator absolute bottom-0 right-0 w-full h-[2px] bg-gradient-to-l from-purple-500 to-blue-500 transform origin-right transition-transform duration-300 scale-x-0 group-hover:scale-x-100"></span>
+                </button>
+                <button onclick="navigateTo('shop')" class="nav-link relative overflow-hidden group text-gray-300 hover:text-white transition-colors" data-page="shop">
+                    المتجر
+                    <span class="nav-indicator absolute bottom-0 right-0 w-full h-[2px] bg-gradient-to-l from-purple-500 to-blue-500 transform origin-right transition-transform duration-300 scale-x-0 group-hover:scale-x-100"></span>
+                </button>
+                <button onclick="navigateTo('shop', null, 'حصري')" class="relative overflow-hidden group text-gray-300 hover:text-white transition-colors">
+                    التشكيلات
+                    <span class="absolute bottom-0 right-0 w-full h-[2px] bg-gradient-to-l from-purple-500 to-blue-500 transform scale-x-0 origin-right transition-transform duration-300 group-hover:scale-x-100"></span>
+                </button>
+            </div>
+
+            <!-- Icons -->
+            <div class="flex items-center gap-4">
+                <button class="relative p-2 rounded-full hover:bg-white/10 transition-colors group" onclick="toggleCart(true)">
+                    <i data-lucide="shopping-bag" class="w-6 h-6 text-gray-300 group-hover:text-white"></i>
+                    <span id="cart-badge" class="hidden absolute top-0 right-0 w-5 h-5 bg-purple-500 text-white text-xs font-bold rounded-full items-center justify-center animate-bounce">0</span>
+                </button>
+                
+                <button class="md:hidden p-2 rounded-full hover:bg-white/10 transition-colors" onclick="toggleMobileMenu()">
+                    <i data-lucide="menu" id="menu-icon" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 bg-[#0a0a0a] z-40 flex flex-col items-center justify-center gap-8 transform translate-x-full transition-transform duration-500 ease-in-out md:hidden">
+        <button onclick="navigateTo('home'); toggleMobileMenu();" class="text-3xl font-bold text-gray-300 hover:text-white hover:scale-110 transition-all">الرئيسية</button>
+        <button onclick="navigateTo('shop'); toggleMobileMenu();" class="text-3xl font-bold text-gray-300 hover:text-white hover:scale-110 transition-all">المتجر</button>
+        <button onclick="navigateTo('shop', null, 'حصري'); toggleMobileMenu();" class="text-3xl font-bold text-gray-300 hover:text-white hover:scale-110 transition-all">التشكيلات</button>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm hidden" onclick="toggleCart(false)"></div>
+    <div id="cart-sidebar" class="fixed inset-y-0 left-0 w-full max-w-md bg-[#111] z-50 border-r border-white/10 shadow-2xl transform -translate-x-full transition-transform duration-500 ease-in-out flex flex-col p-6">
+        <div class="flex justify-between items-center mb-8 border-b border-white/10 pb-4">
+            <h2 class="text-2xl font-bold flex items-center gap-2">
+                <i data-lucide="shopping-bag" class="text-purple-500"></i>
+                سلة التسوق
+            </h2>
+            <button onclick="toggleCart(false)" class="p-2 rounded-full hover:bg-white/10 transition-colors">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <div id="cart-items-container" class="flex-1 overflow-y-auto pr-2 space-y-4 no-scrollbar">
+            <!-- Cart items will be injected here -->
+        </div>
+
+        <div id="cart-footer" class="pt-6 border-t border-white/10 mt-auto hidden">
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-gray-400">المجموع الكلي:</span>
+                <span id="cart-total" class="text-2xl font-black text-white">0 د.ج</span>
+            </div>
+            <button onclick="showToast('جاري تحويلك لصفحة الدفع الآمن...', 'success')" class="w-full py-4 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 font-bold text-lg hover:shadow-lg hover:shadow-purple-500/25 transition-all transform active:scale-[0.98]">
+                إتمام الطلب بأمان
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-20 relative z-10">
+        
+        <!-- HOME PAGE -->
+        <div id="home-view" class="page-view active">
+            <!-- Hero Section -->
+            <section class="relative min-h-[90vh] flex items-center pt-10 overflow-hidden">
+                <div class="container mx-auto px-6 relative z-10">
+                    <div class="grid md:grid-cols-2 gap-12 items-center">
+                        <!-- Text -->
+                        <div class="order-2 md:order-1 text-right z-20">
+                            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6 backdrop-blur-sm">
+                                <i data-lucide="trending-up" class="w-4 h-4 text-purple-400"></i>
+                                <span class="text-sm text-gray-300">التشكيلة الجديدة لعام 2026 وصلت</span>
+                            </div>
+                            <h1 class="text-6xl md:text-8xl font-black leading-[1.1] mb-6 tracking-tight">
+                                ارتقِ بأسلوبك<br/>
+                                <span class="text-gradient">نحو المستقبل</span>
+                            </h1>
+                            <p class="text-gray-400 text-lg md:text-xl mb-8 max-w-lg leading-relaxed">
+                                نحن لا نبيع الأحذية فقط، نحن نقدم لك ثقة تمشي بها. اكتشف أحدث الإصدارات الحصرية المصممة لراحتك وتميزك.
+                            </p>
+                            <div class="flex flex-wrap items-center gap-4">
+                                <button onclick="navigateTo('shop')" class="px-8 py-4 rounded-full bg-white text-black font-bold text-lg hover:bg-gray-200 transition-colors flex items-center gap-2 group">
+                                    تسوق الآن
+                                    <i data-lucide="chevron-right" class="w-5 h-5 group-hover:-translate-x-1 transition-transform"></i>
+                                </button>
+                                <button onclick="showToast('الفيديو الترويجي سيتوفر قريباً!', 'info')" class="px-8 py-4 rounded-full border border-white/20 hover:bg-white/5 transition-colors font-bold flex items-center gap-2">
+                                    <i data-lucide="play" class="w-5 h-5"></i>
+                                    شاهد العرض
+                                </button>
+                            </div>
+
+                            <!-- Stats -->
+                            <div class="grid grid-cols-3 gap-6 mt-16 border-t border-white/10 pt-8">
+                                <div><div class="text-3xl font-black text-white mb-1">10K+</div><div class="text-sm text-gray-500">عميل سعيد</div></div>
+                                <div><div class="text-3xl font-black text-white mb-1">500+</div><div class="text-sm text-gray-500">موديل حصري</div></div>
+                                <div>
+                                    <div class="text-3xl font-black text-white mb-1">4.9</div>
+                                    <div class="text-sm text-gray-500 flex items-center gap-1">
+                                        <i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-current"></i> تقييم
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3D Shoe -->
+                        <div class="order-1 md:order-2 relative h-[50vh] md:h-[70vh] flex items-center justify-center">
+                            <div class="absolute w-[300px] h-[300px] md:w-[500px] md:h-[500px] bg-gradient-to-tr from-purple-600/30 to-blue-500/30 rounded-full blur-[80px] animate-pulse-glow"></div>
+                            
+                            <!-- Floating Shoe -->
+                            <div id="hero-shoe" class="relative z-10 w-full max-w-[600px] animate-float drop-shadow-[0_35px_35px_rgba(0,0,0,0.8)]" style="transition: transform 0.1s ease-out">
+                                <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=80" alt="حذاء العرض" class="w-full object-contain rounded-3xl mix-blend-normal transform scale-x-[-1]" style="-webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%); mask-image: linear-gradient(to bottom, black 80%, transparent 100%);" />
+                            </div>
+                            
+                            <!-- Decor Cards -->
+                            <div class="absolute top-1/4 right-0 bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-2xl animate-float-delayed z-20">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-green-500/20 rounded-full flex items-center justify-center text-green-400">
+                                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-sm">جودة أصلية</div>
+                                        <div class="text-xs text-gray-400">مضمونة 100%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Featured Products -->
+            <section class="py-24 bg-[#0f0f0f]">
+                <div class="container mx-auto px-6">
+                    <div class="flex justify-between items-end mb-12">
+                        <div>
+                            <h2 class="text-4xl md:text-5xl font-black mb-4">الأكثر <span class="text-purple-500">مبيعاً</span></h2>
+                            <p class="text-gray-400">التشكيلة التي خطفت أنظار الجميع هذا الأسبوع.</p>
+                        </div>
+                        <button onclick="navigateTo('shop')" class="hidden md:flex items-center gap-2 text-white hover:text-purple-400 transition-colors font-bold border-b border-transparent hover:border-purple-400 pb-1">
+                            عرض الكل <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div id="featured-products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Injected via JS -->
+                    </div>
+                    
+                    <button onclick="navigateTo('shop')" class="md:hidden w-full mt-8 py-4 rounded-xl border border-white/20 flex items-center justify-center gap-2 text-white font-bold">
+                        عرض المتجر كاملاً <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- SHOP PAGE -->
+        <div id="shop-view" class="page-view min-h-screen">
+            <div class="bg-[#151515] py-16 border-b border-white/5">
+                <div class="container mx-auto px-6 text-center">
+                    <h1 class="text-5xl font-black mb-4">استكشف <span class="text-transparent bg-clip-text bg-gradient-to-l from-purple-500 to-blue-500">مجموعتنا</span></h1>
+                    <p class="text-gray-400 max-w-2xl mx-auto">تشكيلة واسعة من أحدث الإصدارات العالمية. اختر ما يعبر عن شخصيتك.</p>
+                    
+                    <div id="shop-filters" class="flex flex-wrap justify-center gap-3 mt-8">
+                        <!-- Filters injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="container mx-auto px-6 py-16">
+                <div id="shop-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+                    <!-- Injected via JS -->
+                </div>
+                <!-- Empty state if filter yields no results -->
+                <div id="shop-empty-state" class="hidden text-center py-20">
+                    <i data-lucide="search-x" class="w-16 h-16 mx-auto text-gray-600 mb-4"></i>
+                    <h3 class="text-2xl font-bold text-gray-400">لا توجد منتجات تطابق بحثك</h3>
+                    <button onclick="applyFilter('الكل')" class="mt-4 text-purple-400 hover:text-white underline">عرض كل المنتجات</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCT PAGE -->
+        <div id="product-view" class="page-view pb-24">
+            <div class="container mx-auto px-6 py-6">
+                <button onclick="navigateTo('shop')" class="flex items-center gap-2 text-gray-400 hover:text-white transition-colors group">
+                    <i data-lucide="chevron-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                    العودة للمتجر
+                </button>
+            </div>
+
+            <div class="container mx-auto px-6">
+                <div class="grid md:grid-cols-2 gap-12 lg:gap-24 items-start">
+                    <!-- Image Area -->
+                    <div class="relative group rounded-3xl overflow-hidden bg-gradient-to-br from-white/5 to-white/0 p-8 border border-white/10 aspect-square flex items-center justify-center">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+                        <img id="pd-image" src="" alt="" class="w-full max-w-[80%] h-auto object-contain transform group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 ease-out z-0 drop-shadow-2xl scale-x-[-1]" />
+                        <div id="pd-new-badge" class="hidden absolute top-6 right-6 z-20 bg-purple-500 text-white text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider">وصل حديثاً</div>
+                    </div>
+
+                    <!-- Details Area -->
+                    <div class="flex flex-col h-full pt-4">
+                        <div id="pd-category" class="text-purple-400 font-bold mb-2 tracking-wide"></div>
+                        <h1 id="pd-name" class="text-4xl md:text-5xl font-black mb-4 leading-tight"></h1>
+                        
+                        <div class="flex items-center gap-4 mb-6">
+                            <div id="pd-price" class="text-3xl font-black text-white"></div>
+                            <div class="flex items-center gap-1 bg-white/10 px-3 py-1 rounded-full text-sm">
+                                <i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-current"></i>
+                                <span id="pd-rating" class="font-bold"></span>
+                                <span class="text-gray-400 ml-1">(128 تقييم)</span>
+                            </div>
+                        </div>
+
+                        <p class="text-gray-400 leading-relaxed mb-8 text-lg">
+                            تصميم عصري يجمع بين الراحة والأداء العالي. مصنوع من مواد ممتازة لضمان متانة تدوم طويلاً، مع نعل مبتكر يمتص الصدمات ليوفر لك تجربة مشي خفيفة كالهواء.
+                        </p>
+
+                        <!-- Colors -->
+                        <div class="mb-8">
+                            <h3 class="font-bold mb-3 text-lg">اختر اللون:</h3>
+                            <div id="pd-colors" class="flex gap-3"></div>
+                        </div>
+
+                        <!-- Sizes -->
+                        <div class="mb-10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="font-bold text-lg">المقاس (EU):</h3>
+                                <button onclick="showToast('سيتم إضافة دليل المقاسات قريباً', 'info')" class="text-purple-400 text-sm hover:underline">دليل المقاسات</button>
+                            </div>
+                            <div id="pd-sizes" class="grid grid-cols-5 gap-3"></div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="mt-auto flex gap-4">
+                            <button id="pd-add-btn" class="flex-1 py-4 rounded-2xl bg-white text-black font-black text-lg hover:bg-gray-200 transition-all transform active:scale-95 flex items-center justify-center gap-2 group shadow-[0_0_20px_rgba(255,255,255,0.1)] hover:shadow-[0_0_30px_rgba(255,255,255,0.2)]">
+                                <i data-lucide="shopping-bag" class="w-5 h-5 group-hover:-translate-y-1 transition-transform"></i>
+                                إضافة للسلة
+                            </button>
+                            <button onclick="showToast('تمت الإضافة للمفضلة!', 'success')" class="w-16 h-16 rounded-2xl border border-white/20 flex items-center justify-center hover:bg-white/10 hover:text-red-500 transition-colors group">
+                                <i data-lucide="heart" class="w-6 h-6 group-hover:scale-110 transition-transform"></i>
+                            </button>
+                        </div>
+
+                        <!-- Features -->
+                        <div class="grid grid-cols-2 gap-4 mt-8 border-t border-white/10 pt-6">
+                            <div class="flex items-center gap-3 text-gray-400">
+                                <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white"><i data-lucide="zap" class="w-5 h-5"></i></div>
+                                <span class="text-sm">توصيل سريع</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-gray-400">
+                                <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+                                <span class="text-sm">إرجاع مجاني 14 يوم</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#050505] border-t border-white/5 pt-20 pb-10 mt-20 relative z-10">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <div class="md:col-span-1">
+                    <div class="text-2xl font-black tracking-tighter flex items-center gap-2 mb-6">
+                        <i data-lucide="zap" class="text-purple-500"></i>
+                        <span>نيكسوس</span><span class="text-purple-500">.</span>
+                    </div>
+                    <p class="text-gray-500 text-sm leading-relaxed mb-6">
+                        وجهتك الأولى لأحدث إصدارات الأحذية العالمية. نجمع بين الأناقة، الجودة، والتصميم العصري لتتميز في كل خطوة.
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg">التسوق</h4>
+                    <ul class="space-y-4 text-gray-500 text-sm">
+                        <li><a href="#" onclick="event.preventDefault(); navigateTo('shop', null, 'الكل')" class="hover:text-purple-400 transition-colors">وصل حديثاً</a></li>
+                        <li><a href="#" onclick="event.preventDefault(); showToast('قريباً', 'info')" class="hover:text-purple-400 transition-colors">الأكثر مبيعاً</a></li>
+                        <li><a href="#" onclick="event.preventDefault(); showToast('لا توجد عروض حالياً', 'info')" class="hover:text-purple-400 transition-colors">العروض والتخفيضات</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg">المساعدة</h4>
+                    <ul class="space-y-4 text-gray-500 text-sm">
+                        <li><a href="#" onclick="event.preventDefault(); showToast('صفحة التتبع تحت الصيانة', 'info')" class="hover:text-purple-400 transition-colors">تتبع الطلب</a></li>
+                        <li><a href="#" onclick="event.preventDefault(); showToast('الشحن مجاني للطلبات فوق 20000 د.ج', 'info')" class="hover:text-purple-400 transition-colors">الشحن والتوصيل</a></li>
+                        <li><a href="#" onclick="event.preventDefault(); showToast('يجب إرجاع المنتج بحالته الأصلية', 'info')" class="hover:text-purple-400 transition-colors">سياسة الإرجاع</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg">انضم إلينا</h4>
+                    <p class="text-gray-500 text-sm mb-4">اشترك في النشرة البريدية لتحصل على خصم 10%.</p>
+                    <form onsubmit="event.preventDefault(); showToast('تم الاشتراك بنجاح!', 'success'); this.reset();" class="flex bg-white/5 rounded-xl overflow-hidden focus-within:ring-2 ring-purple-500 border border-white/10">
+                        <input type="email" required placeholder="بريدك الإلكتروني" class="bg-transparent w-full px-4 py-3 outline-none text-sm text-white" />
+                        <button type="submit" class="bg-purple-600 px-6 font-bold hover:bg-purple-500 transition-colors">اشتراك</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="text-center text-gray-600 text-sm flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/5">
+                <p>© 2026 نيكسوس شوز. جميع الحقوق محفوظة.</p>
+                <div class="flex gap-4 mt-4 md:mt-0">
+                    <span onclick="showToast('جاري فتح انستغرام...', 'info')" class="cursor-pointer hover:text-white transition-colors">انستغرام</span>
+                    <span onclick="showToast('جاري فتح تيك توك...', 'info')" class="cursor-pointer hover:text-white transition-colors">تيك توك</span>
+                    <span onclick="showToast('جاري فتح تويتر...', 'info')" class="cursor-pointer hover:text-white transition-colors">تويتر</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Logic Script -->
+    <script>
+        // --- Data ---
+        const PRODUCTS = [
+            { id: 1, name: 'نايك إير ماكس نيون', price: 8500, category: 'رياضي', image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80', colors: ['bg-red-500', 'bg-black', 'bg-white'], sizes: [40, 41, 42, 43, 44], rating: 4.8, isNew: true },
+            { id: 2, name: 'أديداس ألترا بوست', price: 9200, category: 'رياضي', image: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=800&q=80', colors: ['bg-gray-800', 'bg-green-400'], sizes: [39, 40, 42, 43], rating: 4.9, isNew: false },
+            { id: 3, name: 'جوردن كلاسيك', price: 12500, category: 'كاجوال', image: 'https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&w=800&q=80', colors: ['bg-blue-600', 'bg-white', 'bg-black'], sizes: [41, 42, 43, 44, 45], rating: 5.0, isNew: true },
+            { id: 4, name: 'بوما فيوتشر رايدر', price: 7800, category: 'ستريت وير', image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80', colors: ['bg-purple-500', 'bg-pink-500', 'bg-yellow-400'], sizes: [38, 39, 40, 41, 42], rating: 4.6, isNew: false },
+            { id: 5, name: 'نايك زووم فريش', price: 10500, category: 'رياضي', image: 'https://images.unsplash.com/photo-1605348532760-6753d2c43329?auto=format&fit=crop&w=800&q=80', colors: ['bg-black', 'bg-gray-400'], sizes: [40, 41, 42], rating: 4.7, isNew: true },
+            { id: 6, name: 'أديداس ييزي بوست', price: 15000, category: 'حصري', image: 'https://images.unsplash.com/photo-1575537302964-96cd47c06b1b?auto=format&fit=crop&w=800&q=80', colors: ['bg-orange-400', 'bg-gray-200'], sizes: [42, 43, 44], rating: 4.9, isNew: false }
+        ];
+
+        const FILTERS = ['الكل', 'رياضي', 'كاجوال', 'ستريت وير', 'حصري'];
+
+        // --- State ---
+        let cart = [];
+        let isMobileMenuOpen = false;
+        let currentActiveFilter = 'الكل';
+        let currentProductSelection = { size: null, color: null };
+        let activeProduct = null;
+
+        // --- Initialize ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderFeaturedProducts();
+            renderShopFilters();
+            renderShopProducts();
+            lucide.createIcons();
+            initIntersectionObserver();
+            initCursorAndParallax();
+        });
+
+        // --- Navigation ---
+        function navigateTo(pageId, productId = null, filterCategory = null) {
+            // Update Active Nav Styles
+            document.querySelectorAll('.nav-link').forEach(link => {
+                const indicator = link.querySelector('.nav-indicator');
+                if(link.dataset.page === pageId) {
+                    link.classList.replace('text-gray-300', 'text-purple-400');
+                    if(indicator) indicator.classList.replace('scale-x-0', 'scale-x-100');
+                } else {
+                    link.classList.replace('text-purple-400', 'text-gray-300');
+                    if(indicator) indicator.classList.replace('scale-x-100', 'scale-x-0');
+                }
+            });
+
+            // Hide all pages
+            document.querySelectorAll('.page-view').forEach(page => page.classList.remove('active'));
+            
+            // Show target page
+            document.getElementById(`${pageId}-view`).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if(pageId === 'product' && productId) {
+                activeProduct = PRODUCTS.find(p => p.id === productId);
+                populateProductPage(activeProduct);
+            }
+
+            if(pageId === 'shop' && filterCategory) {
+                applyFilter(filterCategory);
+            }
+            
+            // Re-init observer for new visible elements
+            setTimeout(initIntersectionObserver, 100);
+        }
+
+        // --- Render Functions ---
+        function createProductCardHTML(product, delayIndex) {
+            return `
+                <div class="reveal-up group cursor-pointer" style="transition-delay: ${delayIndex * 0.1}s">
+                    <div class="relative bg-[#1a1a1a] rounded-3xl p-6 mb-4 overflow-hidden border border-white/5 transition-all duration-500 hover:border-purple-500/50 hover:shadow-[0_0_40px_rgba(168,85,247,0.15)] aspect-[4/3] flex items-center justify-center" onclick="navigateTo('product', ${product.id})">
+                        <div class="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl pointer-events-none"></div>
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-[80%] object-contain relative z-10 transform group-hover:scale-110 group-hover:-translate-y-4 group-hover:-rotate-6 transition-all duration-700 ease-out drop-shadow-xl scale-x-[-1]" />
+                        
+                        <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 translate-y-10 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 z-20">
+                            <button onclick="event.stopPropagation(); quickAddToCart(${product.id})" class="bg-white text-black px-6 py-2 rounded-full font-bold text-sm shadow-lg hover:bg-purple-500 hover:text-white transition-colors flex items-center gap-2">
+                                شراء الآن
+                            </button>
+                        </div>
+
+                        ${product.isNew ? `<div class="absolute top-4 right-4 bg-purple-500 text-white text-[10px] font-black px-2 py-1 rounded uppercase tracking-wider z-20">جديد</div>` : ''}
+                    </div>
+                    <div onclick="navigateTo('product', ${product.id})">
+                        <div class="flex justify-between items-start mb-1">
+                            <h3 class="font-bold text-lg text-gray-200 group-hover:text-white transition-colors">${product.name}</h3>
+                            <span class="font-black text-white">${product.price} د.ج</span>
+                        </div>
+                        <div class="text-gray-500 text-sm mb-3">${product.category}</div>
+                        <div class="flex gap-1.5">
+                            ${product.colors.map(color => `<div class="w-3 h-3 rounded-full ${color} border border-white/20"></div>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFeaturedProducts() {
+            const container = document.getElementById('featured-products-grid');
+            container.innerHTML = PRODUCTS.slice(0, 3).map((p, i) => createProductCardHTML(p, i)).join('');
+        }
+
+        function renderShopFilters() {
+            const container = document.getElementById('shop-filters');
+            container.innerHTML = FILTERS.map(f => `
+                <button onclick="applyFilter('${f}')" class="filter-btn px-6 py-2 rounded-full border transition-all ${f === currentActiveFilter ? 'bg-white text-black font-bold border-white' : 'border-white/20 text-gray-300 hover:bg-white/10'}" data-filter="${f}">
+                    ${f}
+                </button>
+            `).join('');
+        }
+
+        function applyFilter(category) {
+            currentActiveFilter = category;
+            
+            // Update buttons styling
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if(btn.dataset.filter === category) {
+                    btn.className = "filter-btn px-6 py-2 rounded-full border transition-all bg-white text-black font-bold border-white";
+                } else {
+                    btn.className = "filter-btn px-6 py-2 rounded-full border transition-all border-white/20 text-gray-300 hover:bg-white/10";
+                }
+            });
+
+            renderShopProducts();
+        }
+
+        function renderShopProducts() {
+            const container = document.getElementById('shop-products-grid');
+            const emptyState = document.getElementById('shop-empty-state');
+            
+            const filteredProducts = currentActiveFilter === 'الكل' 
+                ? PRODUCTS 
+                : PRODUCTS.filter(p => p.category === currentActiveFilter);
+
+            if(filteredProducts.length === 0) {
+                container.innerHTML = '';
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            } else {
+                container.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+                container.innerHTML = filteredProducts.map((p, i) => createProductCardHTML(p, i)).join('');
+            }
+            
+            setTimeout(initIntersectionObserver, 100);
+            lucide.createIcons();
+        }
+
+        function populateProductPage(product) {
+            document.getElementById('pd-image').src = product.image;
+            document.getElementById('pd-category').textContent = product.category;
+            document.getElementById('pd-name').textContent = product.name;
+            document.getElementById('pd-price').textContent = `${product.price} د.ج`;
+            document.getElementById('pd-rating').textContent = product.rating;
+            
+            const badge = document.getElementById('pd-new-badge');
+            if(product.isNew) badge.classList.remove('hidden');
+            else badge.classList.add('hidden');
+
+            // Set default selections
+            currentProductSelection.color = product.colors[0];
+            currentProductSelection.size = product.sizes[0];
+
+            // Render Colors
+            document.getElementById('pd-colors').innerHTML = product.colors.map(color => `
+                <button onclick="selectProductOption('color', '${color}')" class="pd-color-btn w-10 h-10 rounded-full ${color} border-2 transition-all ${color === currentProductSelection.color ? 'border-white ring-4 ring-purple-500/30' : 'border-transparent hover:border-white'}" data-color="${color}"></button>
+            `).join('');
+
+            // Render Sizes
+            document.getElementById('pd-sizes').innerHTML = product.sizes.map(size => `
+                <button onclick="selectProductOption('size', ${size})" class="pd-size-btn py-3 rounded-xl border transition-all font-bold text-center ${size === currentProductSelection.size ? 'bg-purple-500 text-white border-purple-500' : 'border-white/20 hover:border-purple-500 hover:bg-purple-500/10'}" data-size="${size}">
+                    ${size}
+                </button>
+            `).join('');
+
+            // Setup Add button
+            const addBtn = document.getElementById('pd-add-btn');
+            addBtn.onclick = () => {
+                addToCart(product, currentProductSelection.size, currentProductSelection.color);
+            };
+        }
+
+        function selectProductOption(type, value) {
+            currentProductSelection[type] = value;
+            
+            if(type === 'color') {
+                document.querySelectorAll('.pd-color-btn').forEach(btn => {
+                    if(btn.dataset.color === value) {
+                        btn.classList.add('border-white', 'ring-4', 'ring-purple-500/30');
+                        btn.classList.remove('border-transparent');
+                    } else {
+                        btn.classList.remove('border-white', 'ring-4', 'ring-purple-500/30');
+                        btn.classList.add('border-transparent');
+                    }
+                });
+            } else if (type === 'size') {
+                document.querySelectorAll('.pd-size-btn').forEach(btn => {
+                    if(btn.dataset.size == value) {
+                        btn.classList.add('bg-purple-500', 'text-white', 'border-purple-500');
+                        btn.classList.remove('border-white/20');
+                    } else {
+                        btn.classList.remove('bg-purple-500', 'text-white', 'border-purple-500');
+                        btn.classList.add('border-white/20');
+                    }
+                });
+            }
+        }
+
+        // --- Cart Logic ---
+        function quickAddToCart(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if(product) {
+                addToCart(product, product.sizes[0], product.colors[0]);
+            }
+        }
+
+        function addToCart(product, size, color) {
+            const cartItem = { ...product, cartId: Date.now(), selectedSize: size, selectedColor: color };
+            cart.push(cartItem);
+            updateCartUI();
+            toggleCart(true);
+            showToast('تمت الإضافة للسلة بنجاح!', 'success');
+        }
+
+        function removeFromCart(cartId) {
+            cart = cart.filter(item => item.cartId !== cartId);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items-container');
+            const badge = document.getElementById('cart-badge');
+            const footer = document.getElementById('cart-footer');
+            const totalEl = document.getElementById('cart-total');
+
+            // Badge
+            if(cart.length > 0) {
+                badge.textContent = cart.length;
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+            } else {
+                badge.classList.add('hidden');
+                badge.classList.remove('flex');
+            }
+
+            // Items
+            if(cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-gray-500 pt-20">
+                        <i data-lucide="shopping-bag" class="w-16 h-16 mb-4 opacity-20"></i>
+                        <p>السلة فارغة حالياً</p>
+                        <button onclick="toggleCart(false); navigateTo('shop');" class="mt-6 px-6 py-2 rounded-full border border-purple-500 text-purple-400 hover:bg-purple-500 hover:text-white transition-all">تصفح المتجر</button>
+                    </div>
+                `;
+                footer.classList.add('hidden');
+            } else {
+                container.innerHTML = cart.map(item => `
+                    <div class="flex gap-4 bg-white/5 p-3 rounded-2xl relative group">
+                        <div class="w-20 h-20 rounded-xl overflow-hidden bg-white/10 flex-shrink-0">
+                            <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" />
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-sm text-white">${item.name}</h3>
+                            <p class="text-gray-400 text-xs mt-1">المقاس: ${item.selectedSize}</p>
+                            <p class="text-purple-400 font-bold mt-2">${item.price} د.ج</p>
+                        </div>
+                        <button onclick="removeFromCart(${item.cartId})" class="absolute top-2 left-2 p-1 bg-red-500/10 text-red-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `).join('');
+                
+                const total = cart.reduce((sum, item) => sum + item.price, 0);
+                totalEl.textContent = `${total} د.ج`;
+                footer.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function toggleCart(show) {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            if(show) {
+                sidebar.classList.remove('-translate-x-full');
+                sidebar.classList.add('translate-x-0');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                sidebar.classList.remove('translate-x-0');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+            isMobileMenuOpen = !isMobileMenuOpen;
+            
+            if(isMobileMenuOpen) {
+                menu.classList.remove('translate-x-full');
+                menu.classList.add('translate-x-0');
+                icon.setAttribute('data-lucide', 'x');
+            } else {
+                menu.classList.add('translate-x-full');
+                menu.classList.remove('translate-x-0');
+                icon.setAttribute('data-lucide', 'menu');
+            }
+            lucide.createIcons();
+        }
+
+        // --- Utils & Effects ---
+        function initIntersectionObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal-up:not(.active)').forEach(el => observer.observe(el));
+        }
+
+        function initCursorAndParallax() {
+            const cursor = document.getElementById('cursor');
+            const cursorDot = document.getElementById('cursor-dot');
+            const heroShoe = document.getElementById('hero-shoe');
+
+            window.addEventListener('mousemove', (e) => {
+                const x = e.clientX;
+                const y = e.clientY;
+                
+                // Cursor
+                if(cursor && cursorDot) {
+                    cursor.style.transform = `translate(${x - 16}px, ${y - 16}px)`;
+                    cursorDot.style.transform = `translate(${x - 4}px, ${y - 4}px)`;
+                }
+
+                // Parallax Shoe (only if on home page)
+                if(document.getElementById('home-view').classList.contains('active') && heroShoe) {
+                    heroShoe.style.transform = `rotate(-15deg) translate(${x * -0.02}px, ${y * -0.02}px)`;
+                }
+            });
+        }
+
+        // Toast Notification System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            
+            let icon = '';
+            if(type === 'success') icon = '<i data-lucide="check-circle-2" class="text-green-500 w-5 h-5"></i>';
+            else if(type === 'info') icon = '<i data-lucide="info" class="text-blue-500 w-5 h-5"></i>';
+            
+            toast.innerHTML = `${icon} <span class="font-bold text-sm">${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.add('hiding');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+    </script>
+</body>
+</html>
